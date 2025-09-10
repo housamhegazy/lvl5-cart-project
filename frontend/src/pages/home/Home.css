@@ -1,0 +1,5 @@
+.home .card:hover{
+  scale: 1.05;
+  transform: rotate(.5deg);
+  transition: all .1s;
+}
