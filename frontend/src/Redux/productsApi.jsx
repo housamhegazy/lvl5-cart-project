@@ -7,7 +7,7 @@ export const productsApi = createApi({
   baseQuery: fetchBaseQuery({ baseUrl: 'http://localhost:5000/' }),
   endpoints: (builder) => ({
     getproductsByName: builder.query({
-      query: (name) => `products`,
+      query: () => `products`,
     }),
   }),
 })

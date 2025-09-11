@@ -85,7 +85,7 @@ const Root = () => {
         <ScrollToTop/>
           <Outlet />
         </Box>
-        <Footer drawerWidth={drawerWidth} />
+        <Footer/>
       </div>
     </ThemeProvider>
   );

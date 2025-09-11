@@ -3,6 +3,7 @@ import { Provider } from 'react-redux'
 import { store } from './Redux/store'
 
 import { lazy, Suspense } from "react";
+// @ts-ignore
 import { RouterProvider } from "react-router/dom";
 import Cart from "./pages/cart/Cart";
 import ProductDetails from "./pages/productDetails/ProductDetails";
