@@ -26,12 +26,11 @@ function App() {
   ]);
 
   return (
-    // <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<div>Loading...</div>}>
     <Provider store={store}>
       <RouterProvider router={router} />
     </Provider>
-    
-    // </Suspense>
+    </Suspense>
   );
 }
 
