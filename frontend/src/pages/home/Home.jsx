@@ -1,5 +1,5 @@
 import Typography from "@mui/material/Typography";
-import { Box, Button, IconButton, Paper, Stack } from "@mui/material";
+import { Badge, Box, Button, IconButton, Paper, Stack } from "@mui/material";
 import Card from "@mui/material/Card";
 import CardMedia from "@mui/material/CardMedia";
 import CardContent from "@mui/material/CardContent";
@@ -10,14 +10,16 @@ import CircularProgress from "@mui/material/CircularProgress";
 import "./Home.css";
 import { useDispatch, useSelector } from "react-redux";
 import { AddToCart, decreaseProduct,increaseProduct } from "../../Redux/CartSlice";
+import { useNavigate } from "react-router";
 
 const Home = () => {
   const { data, error, isLoading } = useGetproductsByNameQuery();
-  // @ts-ignore
   const {selectedProducts } = useSelector(
+    // @ts-ignore
     (state) => state.carttt
   );
   const dispatch = useDispatch();
+  const navigate = useNavigate()
 
   const productQuantity = (itemApi)=>{
     const myProduct = selectedProducts.find((item)=>{
@@ -54,20 +56,24 @@ const Home = () => {
         justifyContent={"center"}
       >
         {data.map((product) => {
-          const { imageLink, productName, price, description, id } = product;
-
+          const { imageLink, price, description, id } = product;
           return (
             <Card
               className="card"
               key={id}
-              sx={{ maxWidth: { xs: 200, md: 250, lg: 345 } }}
+              sx={{ maxWidth: { xs: 200, md: 250, lg: 345} }}
+              
             >
               {/* product image  */}
               <CardMedia
+              onClick = {()=>{
+                navigate(`/productdetails/${id}`)
+              }}
                 component="img"
                 height="360"
-                image={imageLink}
+                image={imageLink[0]}
                 alt="Paella dish"
+                sx={{cursor:"pointer" }}
               />
               {/* product details  */}
               <CardContent>
@@ -100,7 +106,7 @@ const Home = () => {
                       >
                         <Add />
                       </IconButton>
-                      <Typography variant="h6">{productQuantity(product)}</Typography>
+                      <Badge sx={{mx:1}} badgeContent={productQuantity(product)} color="primary" />
                       <IconButton
                         onClick={() => {
                           dispatch(decreaseProduct(product));

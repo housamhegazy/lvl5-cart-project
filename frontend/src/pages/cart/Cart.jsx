@@ -17,8 +17,15 @@ import {
 
 const Cart = () => {
   const theme = useTheme();
+  // @ts-ignore
   const { selectedProducts } = useSelector((state) => state.carttt);
-  
+
+  const totalPrice = () => {
+    const total = selectedProducts.reduce((accumulator, currentItem) => {
+      return accumulator + currentItem.Quantity * currentItem.price;
+    }, 0);
+    return total;
+  };
   const dispatch = useDispatch();
   return (
     <Box
@@ -32,7 +39,10 @@ const Cart = () => {
       <Typography variant="h4" gutterBottom>
         Shopping Cart
       </Typography>
-      <Paper sx={{ p: 2 }}>Your cart is currently empty.</Paper>
+      {selectedProducts.length < 1 && (
+        <Paper sx={{ p: 2 }}>Your cart is currently empty.</Paper>
+      )}
+
       {selectedProducts.map((product) => {
         const { imageLink, price, id, Quantity } = product;
         return (
@@ -76,7 +86,7 @@ const Cart = () => {
                   ),
                 }}
               >
-                {price} $
+                {price * Quantity} $
               </Typography>
 
               <Stack sx={{ alignItems: "center" }} direction="row" spacing={2}>
@@ -118,7 +128,7 @@ const Cart = () => {
                     maxWidth: "100%",
                     objectFit: "cover",
                   }}
-                  src={imageLink}
+                  src={imageLink[0]}
                   alt="Cart"
                 />
               </Box>
@@ -126,6 +136,9 @@ const Cart = () => {
           </Paper>
         );
       })}
+      {totalPrice() > 0 && (
+        <Paper sx={{ p: 2, mt: 5 }}>total {totalPrice()} $ </Paper>
+      )}
     </Box>
   );
 };

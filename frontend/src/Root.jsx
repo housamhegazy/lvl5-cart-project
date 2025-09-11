@@ -7,6 +7,7 @@ import getDesignTokens from "./style/Theme";
 import { useMemo, useState } from "react";
 import ResponsiveDrawer from "./components/Drawer";
 import { Box } from "@mui/material";
+import ScrollToTop from "./scrrollToTop";
 
 //drawer width
 const drawerWidth = 240;
@@ -81,6 +82,7 @@ const Root = () => {
             flex: 1,
           }}
         >
+        <ScrollToTop/>
           <Outlet />
         </Box>
         <Footer drawerWidth={drawerWidth} />

@@ -52,7 +52,7 @@ export const cartSlice = createSlice({
 
         //update products in local storage 
         state.selectedProducts = newwProducts;
-        localStorage.setItem("cartProducts", JSON.stringify(newwProducts));
+        localStorage.setItem("cartProducts", JSON.stringify(state.selectedProducts));
       }
     },
     deleteProduct: (state, action) => {
@@ -60,7 +60,7 @@ export const cartSlice = createSlice({
         return item.id !== action.payload.id;
       });
       state.selectedProducts = newwProducts;
-      localStorage.setItem("cartProducts", JSON.stringify(newwProducts));
+      localStorage.setItem("cartProducts", JSON.stringify(state.selectedProducts));
     },
   },
 });
