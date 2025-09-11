@@ -14,6 +14,7 @@ import {
   deleteProduct,
   increaseProduct,
 } from "../../Redux/CartSlice";
+import { useNavigate } from "react-router";
 
 const Cart = () => {
   const theme = useTheme();
@@ -27,6 +28,7 @@ const Cart = () => {
     return total;
   };
   const dispatch = useDispatch();
+  const navigate = useNavigate()
   return (
     <Box
       sx={{
@@ -123,10 +125,14 @@ const Cart = () => {
               </Stack>
               <Box sx={{ height: "100%", display: "flex", padding: "4px" }}>
                 <img
+                onClick={()=>{
+                  navigate(`/productdetails/${id}`)
+                }}
                   style={{
                     maxHeight: "100%",
                     maxWidth: "100%",
                     objectFit: "cover",
+                    cursor:"pointer"
                   }}
                   src={imageLink[0]}
                   alt="Cart"

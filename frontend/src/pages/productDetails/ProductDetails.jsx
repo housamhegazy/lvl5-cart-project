@@ -189,7 +189,7 @@ const ProductDetails = () => {
                   alignItems="center"
                   sx={{ mt: 3 }}
                 >
-                  <IconButton
+                  <IconButton sx={{border:theme.palette.mode == "dark"?"2px solid white":"2px solid #242ac3"}} 
                     onClick={() => {
                       dispatch(decreaseProduct(data));
                     }}
@@ -198,7 +198,7 @@ const ProductDetails = () => {
                     <Remove />
                   </IconButton>
                   <Typography variant="h6">{dataQuantity()}</Typography>
-                  <IconButton
+                  <IconButton sx={{border:theme.palette.mode == "dark"?"2px solid white":"2px solid #242ac3"}} 
                     onClick={() => {
                       dispatch(increaseProduct(data));
                     }}
