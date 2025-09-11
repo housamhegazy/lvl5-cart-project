@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router";
 import { useGetOneProductQuery } from "../../Redux/productsApi";
+import "./ProductDetails.css";
 import {
   Box,
   Button,
@@ -10,6 +11,7 @@ import {
   Container,
   Grid,
   IconButton,
+  Paper,
   Stack,
   Typography,
   useTheme,
@@ -36,6 +38,9 @@ const ProductDetails = () => {
     });
     return product ? product.Quantity : 0;
   };
+  // zoom in states
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [position, setPosition] = useState({ x: "50%", y: "50%" }); // حالة جديدة لتخزين إحداثيات الماوس
 
   if (isLoading) {
     return (
@@ -52,24 +57,66 @@ const ProductDetails = () => {
       </Box>
     );
   }
+
+  // hover zoom functions
+  const handleMouseMove = (e) => {
+    // احسب موضع الماوس بالنسبة للصورة
+    const { left, top, width, height } =
+      e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - left) / width) * 100;
+    const y = ((e.clientY - top) / height) * 100;
+
+    setPosition({ x: `${x}%`, y: `${y}%` });
+  };
+  const handleMouseEnter = () => {
+    setIsZoomed(true);
+  };
+
+  const handleMouseLeave = () => {
+    setIsZoomed(false);
+  };
+
   if (error) {
     return <div>error during fetch products</div>;
   }
   if (data) {
     return (
       <Container sx={{ py: 4, width: "100%" }}>
-        <Grid container spacing={4} sx={{ justifyContent: "center" }}>
+        <Grid
+          container
+          spacing={4}
+          sx={{
+            justifyContent: "center",
+            flexDirection: { lg: "row" },
+            flexWrap: { lg: "nowrap" },
+            alignItems: "center",
+          }}
+        >
           {/* قسم الصور */}
-          <Grid>
-            <Card raised>
+          <Grid sx={{ width: "75%" }}>
+            <Card
+              raised
+              // to zoom in photo
+              className="image-container"
+              onMouseEnter={handleMouseEnter}
+              onMouseLeave={handleMouseLeave}
+              onMouseMove={handleMouseMove} // أضف هذا الحدث الجديد
+            >
               <CardMedia
                 component="img"
-                height="600px"
+                sx={{ height: { md: "600px" ,transformOrigin: `${position.x} ${position.y}` } }}
                 image={data.imageLink[cardImgIndex]}
                 alt={data.name}
+                //zoom in class
+                className={`product-image ${isZoomed ? "zoomed" : ""}`}
+              
               />
             </Card>
-            <Stack direction="row" spacing={2} sx={{ mt: 2 }}>
+            <Stack
+              direction="row"
+              spacing={2}
+              sx={{ mt: 2, justifyContent: "center" }}
+            >
               {data.imageLink.map((img, index) => (
                 <Box
                   key={index}
@@ -115,7 +162,7 @@ const ProductDetails = () => {
                 },
               }}
             >
-              <Typography variant="h6" component="p" gutterBottom>
+              <Typography variant="h4" component="h4" gutterBottom>
                 {data.productName}
               </Typography>
               <Typography variant="h5" sx={{ my: 2 }}>
@@ -123,11 +170,11 @@ const ProductDetails = () => {
               </Typography>
               {/* total price  */}
               {dataQuantity() > 0 && (
-                <Typography component={"p"} sx={{ my: 2 }}>
+                <Paper sx={{ my: 2, p: 2 }}>
                   Total for {dataQuantity()}{" "}
                   {dataQuantity() > 1 ? "products" : "product"} = $
                   {data.price * dataQuantity()}
-                </Typography>
+                </Paper>
               )}
 
               <Typography variant="body1" color="text.secondary" paragraph>
@@ -167,7 +214,13 @@ const ProductDetails = () => {
                   }}
                   variant="contained"
                   startIcon={<AddShoppingCart />}
-                  sx={{ mt: 3, py: 1.5, width: "100%", maxWidth: "300px" }}
+                  sx={{
+                    mt: 3,
+                    py: 1.5,
+                    width: "100%",
+                    maxWidth: "300px",
+                    backgroundColor: theme.palette.primary.light,
+                  }}
                   // onClick={() => alert(`Added ${5} of ${data.name} to cart`)}
                 >
                   Add to Cart
