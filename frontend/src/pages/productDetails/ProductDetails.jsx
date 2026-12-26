@@ -6,7 +6,7 @@ import {
   Button,
   Card,
   CardMedia,
-  CircularProgress,
+  Skeleton,
   Container,
   Grid,
   IconButton,
@@ -21,6 +21,7 @@ import {
   increaseProduct,
 } from "../../Redux/CartSlice";
 import { useDispatch, useSelector } from "react-redux";
+import { optimizeCloudinaryImage } from "../../utils/cloudinary";
 
 const ProductDetails = () => {
   const theme = useTheme();
@@ -39,17 +40,31 @@ const ProductDetails = () => {
 
   if (isLoading) {
     return (
-      <Box
-        sx={{
-          display: "flex",
-          width: "100%",
-          justifyContent: "center",
-          alignItems: "center",
-          height: "100vh",
-        }}
-      >
-        <CircularProgress sx={{ color: "white" }} />
-      </Box>
+      <Container sx={{ py: 4, width: "100%" }} aria-busy="true" aria-label="Loading product">
+        <Grid container spacing={4} sx={{ justifyContent: "center" }}>
+          <Grid>
+            <Skeleton
+              variant="rectangular"
+              sx={{ width: { xs: 300, sm: 450 }, height: 600, maxWidth: "100%" }}
+            />
+            <Stack direction="row" spacing={2} sx={{ mt: 2 }}>
+              {Array.from({ length: 3 }).map((_, index) => (
+                <Skeleton key={index} variant="rectangular" width={80} height={80} />
+              ))}
+            </Stack>
+          </Grid>
+          <Grid>
+            <Box sx={{ p: { xs: 0, md: 2 }, width: { xs: 300, sm: 360 } }}>
+              <Skeleton variant="text" height={32} />
+              <Skeleton variant="text" width="40%" height={40} sx={{ my: 2 }} />
+              <Skeleton variant="text" />
+              <Skeleton variant="text" />
+              <Skeleton variant="text" width="70%" />
+              <Skeleton variant="rounded" width="100%" height={48} sx={{ mt: 3 }} />
+            </Box>
+          </Grid>
+        </Grid>
+      </Container>
     );
   }
   if (error) {
@@ -65,7 +80,9 @@ const ProductDetails = () => {
               <CardMedia
                 component="img"
                 height="600px"
-                image={data.imageLink[cardImgIndex]}
+                image={optimizeCloudinaryImage(data.imageLink[cardImgIndex])}
+                loading="lazy"
+                decoding="async"
                 alt={data.name}
               />
             </Card>
@@ -88,7 +105,9 @@ const ProductDetails = () => {
                     onClick={() => {
                       setCardImgIndex(index);
                     }}
-                    src={img}
+                    src={optimizeCloudinaryImage(img, 200)}
+                    loading="lazy"
+                    decoding="async"
                     alt={`Thumbnail ${index + 1}`}
                     style={{
                       width: "100%",

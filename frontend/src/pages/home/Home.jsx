@@ -1,19 +1,49 @@
 import Typography from "@mui/material/Typography";
-import { Badge, Box, Button, IconButton, Paper, Stack } from "@mui/material";
+import { Badge, Button, IconButton, Paper, Stack } from "@mui/material";
 import Card from "@mui/material/Card";
 import CardMedia from "@mui/material/CardMedia";
 import CardContent from "@mui/material/CardContent";
 import CardActions from "@mui/material/CardActions";
 import { Add, Remove } from "@mui/icons-material";
 import { useGetproductsByNameQuery } from "../../Redux/productsApi";
-import CircularProgress from "@mui/material/CircularProgress";
+import Skeleton from "@mui/material/Skeleton";
+import { useEffect, useState } from "react";
+import { optimizeCloudinaryImage } from "../../utils/cloudinary";
 import "./Home.css";
 import { useDispatch, useSelector } from "react-redux";
 import { AddToCart, decreaseProduct,increaseProduct } from "../../Redux/CartSlice";
 import { useNavigate } from "react-router";
 
+const PRODUCTS_CACHE_KEY = "products-cache-v1";
+
+const readCachedProducts = () => {
+  try {
+    const cached = JSON.parse(localStorage.getItem(PRODUCTS_CACHE_KEY));
+    return Array.isArray(cached) && cached.length > 0 ? cached : null;
+  } catch {
+    return null;
+  }
+};
+
 const Home = () => {
-  const { data, error, isLoading } = useGetproductsByNameQuery();
+  // Render the last fetched list instantly (if any) while the query
+  // refetches in the background and updates it.
+  const [cachedProducts] = useState(readCachedProducts);
+  const { data, error, isLoading } = useGetproductsByNameQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+  });
+
+  useEffect(() => {
+    if (Array.isArray(data) && data.length > 0) {
+      try {
+        localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify(data));
+      } catch {
+        // Storage full/unavailable: the live data still renders.
+      }
+    }
+  }, [data]);
+
+  const products = data ?? cachedProducts;
   const {selectedProducts } = useSelector(
     // @ts-ignore
     (state) => state.carttt
@@ -28,25 +58,41 @@ const Home = () => {
     return myProduct ? myProduct.Quantity : 0
   }
 
-  if (isLoading) {
+  if (isLoading && !products) {
     return (
-      <Box
-        sx={{
-          display: "flex",
-          width: "100%",
-          justifyContent: "center",
-          alignItems: "center",
-          height: "100vh",
-        }}
+      <Stack
+        className="home"
+        direction={"row"}
+        flexWrap={"wrap"}
+        gap={4}
+        justifyContent={"center"}
+        aria-busy="true"
+        aria-label="Loading products"
       >
-        <CircularProgress sx={{ color: "white" }} />
-      </Box>
+        {Array.from({ length: 8 }).map((_, index) => (
+          <Card
+            className="card"
+            key={index}
+            sx={{ width: { xs: 200, md: 250, lg: 345 } }}
+          >
+            <Skeleton variant="rectangular" height={360} />
+            <CardContent>
+              <Skeleton variant="text" />
+              <Skeleton variant="text" width="60%" />
+            </CardContent>
+            <CardActions>
+              <Skeleton variant="rounded" width={110} height={36} />
+              <Skeleton variant="text" width={50} sx={{ ml: "auto" }} />
+            </CardActions>
+          </Card>
+        ))}
+      </Stack>
     );
   }
-  if (error) {
+  if (error && !products) {
     return <div>error during fetch products</div>;
   }
-  if (data) {
+  if (products) {
     return (
       <Stack
         className="home"
@@ -55,7 +101,7 @@ const Home = () => {
         gap={4}
         justifyContent={"center"}
       >
-        {data.map((product) => {
+        {products.map((product) => {
           const { imageLink, price, description, id } = product;
           return (
             <Card
@@ -71,7 +117,9 @@ const Home = () => {
               }}
                 component="img"
                 height="360"
-                image={imageLink[0]}
+                image={optimizeCloudinaryImage(imageLink?.[0])}
+                loading="lazy"
+                decoding="async"
                 alt="Paella dish"
                 sx={{cursor:"pointer" }}
               />

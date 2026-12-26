@@ -14,6 +14,7 @@ import {
   deleteProduct,
   increaseProduct,
 } from "../../Redux/CartSlice";
+import { optimizeCloudinaryImage } from "../../utils/cloudinary";
 
 const Cart = () => {
   const theme = useTheme();
@@ -128,7 +129,9 @@ const Cart = () => {
                     maxWidth: "100%",
                     objectFit: "cover",
                   }}
-                  src={imageLink[0]}
+                  src={optimizeCloudinaryImage(imageLink?.[0], 200)}
+                  loading="lazy"
+                  decoding="async"
                   alt="Cart"
                 />
               </Box>
